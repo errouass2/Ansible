@@ -1,0 +1,12 @@
+---
+- name: Création du groupe dev_team
+  group:
+    name: dev_team
+    state: present
+
+- name: Création de l utilisateur admin_zohra
+  user:
+    name: admin_zohra
+    groups: dev_team,sudo
+    shell: /bin/bash
+

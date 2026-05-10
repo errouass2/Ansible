@@ -1,0 +1,11 @@
+---
+- name: Projet Final - Automation Infrastructure
+  hosts: webservers
+  become: yes
+  roles:
+    - { role: packages,   tags: ['pkg', 'base'] }
+    - { role: security,   tags: ['sec', 'firewall'] }
+    - { role: users,      tags: ['usr', 'access'] }
+    - { role: web,        tags: ['web', 'portal'] }
+    - { role: docker_app, tags: ['app', 'docker'] }
+

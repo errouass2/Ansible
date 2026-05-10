@@ -1,0 +1,20 @@
+---
+- name: Create directory for the app on VM2
+  file:
+    path: /opt/my_app
+    state: directory
+    mode: '0755'
+
+- name: Copy application files
+  copy:
+    src: application
+    dest: /opt/my_app/
+
+- name: Copy docker-compose file
+  copy:
+    src: docker-compose.yml
+    dest: /opt/my_app/
+
+- name: Start the app with Docker Compose
+  shell: cd /opt/my_app && docker compose up -d --build
+

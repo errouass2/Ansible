@@ -1,0 +1,32 @@
+
+
+---
+- name: Update apt cache
+  apt:
+    update_cache: yes
+
+- name: Install useful administration packages
+  apt:
+    name:
+      - git
+      - vim
+      - curl
+      - net-tools
+      - htop
+    state: present
+- name: Install Docker and Docker Compose V2
+  apt:
+    name:
+      - docker.io
+      - docker-compose-v2
+    state: present
+
+
+- name: Ensure Docker is started
+  service:
+    name: docker
+    state: started
+    enabled: yes
+
+
+
