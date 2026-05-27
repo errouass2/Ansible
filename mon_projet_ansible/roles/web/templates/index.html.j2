@@ -3,117 +3,509 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Infrastructure Monitoring Portal</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <title>DevOps Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&family=DM+Mono&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #faf9f6;
+            --surface: #ffffff;
+            --surface2: #f3f1ec;
+            --border: #e5e1d8;
+            --accent: #2d5a3d;
+            --accent-light: #e8f0eb;
+            --accent2: #c17f3c;
+            --text: #1a1a18;
+            --muted: #7a7870;
+            --sidebar: #1c1e1b;
+            --sidebar-border: #2e3029;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1.5rem;
+            border-right: 1px solid var(--sidebar-border);
+            flex-shrink: 0;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 3rem;
+        }
+
+        .sidebar-logo-icon {
+            width: 36px; height: 36px;
+            background: var(--accent);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .sidebar-logo-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .sidebar-nav { flex: 1; display: flex; flex-direction: column; gap: 0.4rem; }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.7rem 1rem;
+            border-radius: 8px;
+            color: #8a8e85;
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 400;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+
+        .nav-item.active {
+            background: var(--accent);
+            color: #fff;
+            font-weight: 500;
+        }
+
+        .nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+
+        .sidebar-footer {
+            border-top: 1px solid var(--sidebar-border);
+            padding-top: 1.5rem;
+        }
+
+        .sidebar-footer p { font-size: 0.72rem; font-family: 'DM Mono', monospace; }
+        .sidebar-footer .env-label { color: #4a4e44; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.3rem; }
+        .sidebar-footer .env-value { color: var(--accent); }
+
+        /* ── MAIN ── */
+        .main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 3rem 3.5rem;
+            background: var(--bg);
+        }
+
+        /* HEADER */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 3rem;
+        }
+
+        .page-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text);
+            margin-bottom: 0.3rem;
+        }
+
+        .page-sub { font-size: 0.88rem; color: var(--muted); font-weight: 300; }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 0.6rem 1.2rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 500;
+        }
+
+        .status-dot {
+            width: 8px; height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .status-dot::after {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 50%;
+            background: var(--accent);
+            opacity: 0.3;
+            animation: ping 1.5s ease-in-out infinite;
+        }
+
+        @keyframes ping {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.5); opacity: 0; }
+        }
+
+        /* INFO CARDS */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .info-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.5rem 1.8rem;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+
+        .info-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+
+        .card-label {
+            font-size: 0.72rem;
+            font-family: 'DM Mono', monospace;
+            color: var(--muted);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 0.8rem;
+        }
+
+        .card-value {
+            font-family: 'DM Mono', monospace;
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: var(--accent);
+        }
+
+        .card-value.dark { color: var(--text); font-size: 1.1rem; }
+
+        .card-value.amber { color: var(--accent2); }
+
+        .card-icon {
+            font-size: 1.4rem;
+            margin-bottom: 0.6rem;
+        }
+
+        /* SERVICES TABLE */
+        .services-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .services-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .services-title {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .badge {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.68rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 999px;
+            background: var(--accent-light);
+            color: var(--accent);
+            border: 1px solid rgba(45,90,61,0.2);
+            letter-spacing: 0.05em;
+        }
+
+        .service-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.2s;
+        }
+
+        .service-row:last-child { border-bottom: none; }
+        .service-row:hover { background: var(--surface2); }
+
+        .service-left { display: flex; align-items: center; gap: 1.2rem; }
+
+        .service-icon-wrap {
+            width: 46px; height: 46px;
+            border-radius: 10px;
+            background: var(--accent-light);
+            border: 1px solid rgba(45,90,61,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .service-name { font-size: 0.95rem; font-weight: 500; margin-bottom: 0.2rem; }
+        .service-meta { font-size: 0.78rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+        .service-right { display: flex; align-items: center; gap: 2rem; }
+
+        .service-endpoint {
+            text-align: right;
+        }
+
+        .endpoint-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.2rem; }
+        .endpoint-value { font-family: 'DM Mono', monospace; font-size: 0.82rem; color: var(--text); }
+
+        .access-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.65rem 1.4rem;
+            background: var(--accent);
+            color: #fff;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .access-btn:hover { background: #1e3d2a; transform: translateY(-1px); }
+
+        /* SYSTEM GRID */
+        .system-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .system-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.5rem 2rem;
+        }
+
+        .system-card-title {
+            font-size: 0.78rem;
+            font-family: 'DM Mono', monospace;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+        }
+
+        .sys-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.85rem;
+        }
+
+        .sys-row:last-child { border-bottom: none; }
+        .sys-key { color: var(--muted); font-weight: 300; }
+        .sys-val { font-family: 'DM Mono', monospace; font-size: 0.82rem; color: var(--text); }
+        .sys-val.green { color: var(--accent); }
+        .sys-val.amber { color: var(--accent2); }
+
+        /* FOOTER */
+        .page-footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.78rem;
+            font-family: 'DM Mono', monospace;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        /* SPIN */
+        .spin { animation: spin 4s linear infinite; display: inline-block; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    </style>
 </head>
-<body class="bg-slate-900 text-white font-sans overflow-hidden">
-    <div class="flex h-screen">
-        
-        <div class="w-72 bg-slate-800 p-8 shadow-2xl flex flex-col">
-            <div class="flex items-center space-x-3 mb-12">
-                <div class="bg-emerald-500 p-2 rounded-lg">
-                    <i class="fas fa-terminal text-slate-900 text-xl"></i>
-                </div>
-                <h1 class="text-xl font-bold tracking-tight">DevOps Center</h1>
-            </div>
-            
-            <nav class="flex-1 space-y-4">
-                <a href="#" class="flex items-center space-x-4 p-3 bg-emerald-500/10 border-l-4 border-emerald-500 text-emerald-400 font-semibold rounded-r-lg transition">
-                    <i class="fas fa-th-large w-6"></i>
-                    <span>Dashboard</span>
-                </a>
-                <a href="#" class="flex items-center space-x-4 p-3 text-slate-400 hover:bg-slate-700 hover:text-white rounded-lg transition group">
-                    <i class="fas fa-server w-6 group-hover:scale-110 transition"></i>
-                    <span>Infrastructure</span>
-                </a>
-                <a href="#" class="flex items-center space-x-4 p-3 text-slate-400 hover:bg-slate-700 hover:text-white rounded-lg transition group">
-                    <i class="fas fa-shield-halved w-6 group-hover:scale-110 transition"></i>
-                    <span>Security Logs</span>
-                </a>
-            </nav>
+<body>
 
-            <div class="mt-auto pt-6 border-t border-slate-700">
-                <p class="text-xs text-slate-500 uppercase tracking-widest">Environment</p>
-                <p class="text-sm font-medium text-emerald-500">Production Mode</p>
-            </div>
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">⚙</div>
+        <span class="sidebar-logo-text">DevOps Center</span>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a class="nav-item active">
+            <span class="nav-icon">◫</span> Dashboard
+        </a>
+        <a class="nav-item">
+            <span class="nav-icon">▦</span> Infrastructure
+        </a>
+        <a class="nav-item">
+            <span class="nav-icon">⛨</span> Security Logs
+        </a>
+        <a class="nav-item">
+            <span class="nav-icon">⬡</span> Docker Services
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <p class="env-label">Environment</p>
+        <p class="env-value">Production Mode</p>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Infrastructure Overview</h1>
+            <p class="page-sub">État en temps réel de tes nœuds automatisés via Ansible.</p>
         </div>
-
-        <div class="flex-1 p-12 overflow-y-auto">
-            
-            <header class="flex justify-between items-center mb-12">
-                <div>
-                    <h2 class="text-4xl font-bold mb-2">Infrastructure Overview</h2>
-                    <p class="text-slate-400">Real-time status of your automated server nodes.</p>
-                </div>
-                <div class="flex items-center space-x-4 bg-slate-800 px-6 py-3 rounded-2xl border border-slate-700 shadow-sm">
-                    <span class="relative flex h-3 w-3">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
-                    </span>
-                    <span class="font-medium">System Status: <span class="text-emerald-400">Online</span></span>
-                </div>
-            </header>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-                <div class="bg-slate-800 p-8 rounded-3xl border border-slate-700 hover:border-emerald-500/50 transition shadow-lg">
-                    <p class="text-slate-400 text-sm font-medium mb-2">Managed Host IP</p>
-                    <h3 class="text-3xl font-bold text-emerald-400 font-mono">{{ ansible_host }}</h3>
-                </div>
-                <div class="bg-slate-800 p-8 rounded-3xl border border-slate-700 hover:border-emerald-500/50 transition shadow-lg">
-                    <p class="text-slate-400 text-sm font-medium mb-2">OS Distribution</p>
-                    <h3 class="text-3xl font-bold">{{ ansible_distribution }} {{ ansible_distribution_version }}</h3>
-                </div>
-                <div class="bg-slate-800 p-8 rounded-3xl border border-slate-700 hover:border-emerald-500/50 transition shadow-lg">
-                    <p class="text-slate-400 text-sm font-medium mb-2">Automation Engine</p>
-                    <div class="flex items-center space-x-3">
-                        <i class="fas fa-cog text-orange-500 animate-spin-slow"></i>
-                        <h3 class="text-3xl font-bold text-orange-500">Ansible Core</h3>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-slate-800 p-10 rounded-3xl border border-slate-700 shadow-xl">
-                <div class="flex items-center justify-between mb-8">
-                    <h3 class="text-2xl font-bold">Deployed Micro-services</h3>
-                    <span class="px-3 py-1 bg-blue-500/10 text-blue-400 text-xs font-bold rounded-full uppercase tracking-tighter">Docker Orchestration</span>
-                </div>
-                
-                <div class="space-y-6">
-                    <div class="flex flex-col sm:flex-row justify-between items-center p-6 bg-slate-900/50 rounded-2xl border border-slate-700 hover:bg-slate-700/30 transition group">
-                        <div class="flex items-center space-x-6 mb-4 sm:mb-0">
-                            <div class="p-4 bg-blue-500/10 text-blue-500 rounded-xl group-hover:bg-blue-500 group-hover:text-white transition duration-300">
-                                <i class="fab fa-docker text-3xl"></i>
-                            </div>
-                            <div>
-                                <p class="text-lg font-bold">Inventory & Task API</p>
-                                <p class="text-sm text-slate-500">Resource Isolation: <span class="text-blue-400">Enabled</span></p>
-                            </div>
-                        </div>
-                        <div class="flex items-center space-x-6">
-                            <div class="hidden lg:block text-right">
-                                <p class="text-xs text-slate-500 uppercase tracking-widest">Endpoint</p>
-                                <p class="text-sm font-mono">{{ ansible_host }}:3000</p>
-                            </div>
-                            <a href="http://{{ ansible_host }}:3000" target="_blank" class="px-8 py-3 bg-emerald-500 hover:bg-emerald-600 text-slate-900 font-bold rounded-xl shadow-lg shadow-emerald-500/20 transform hover:-translate-y-1 transition active:scale-95">
-                                <i class="fas fa-external-link-alt mr-2"></i>Access Service
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <footer class="mt-12 text-center text-slate-600 text-sm italic">
-                Infrastructure code generated via Ansible Automation Engine.
-            </footer>
+        <div class="status-badge">
+            <span class="status-dot"></span>
+            System : <strong style="color: var(--accent); margin-left: 4px;">Online</strong>
         </div>
     </div>
 
-    <style>
-        .animate-spin-slow { animation: spin 4s linear infinite; }
-        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    </style>
+    <!-- INFO CARDS -->
+    <div class="cards-grid">
+        <div class="info-card">
+            <div class="card-label">Managed Host IP</div>
+            <div class="card-value">{{ ansible_host }}</div>
+        </div>
+        <div class="info-card">
+            <div class="card-label">OS Distribution</div>
+            <div class="card-value dark">{{ ansible_distribution }}<br>{{ ansible_distribution_version }}</div>
+        </div>
+        <div class="info-card">
+            <div class="card-label">Automation Engine</div>
+            <div class="card-value amber">
+                <span class="spin" style="margin-right:6px">⚙</span> Ansible Core
+            </div>
+        </div>
+    </div>
+
+    <!-- SERVICES -->
+    <div class="services-section">
+        <div class="services-header">
+            <span class="services-title">Deployed Micro-services</span>
+            <span class="badge">Docker Orchestration</span>
+        </div>
+
+        <!-- Service 1 : Portfolio PHP -->
+        <div class="service-row">
+            <div class="service-left">
+                <div class="service-icon-wrap">🐘</div>
+                <div>
+                    <div class="service-name">Portfolio PHP + MySQL</div>
+                    <div class="service-meta">php:8.2-apache · mysql:8.0 · port 8080</div>
+                </div>
+            </div>
+            <div class="service-right">
+                <div class="service-endpoint">
+                    <div class="endpoint-label">Endpoint</div>
+                    <div class="endpoint-value">{{ ansible_host }}:8080</div>
+                </div>
+                <a href="http://{{ ansible_host }}:8080" target="_blank" class="access-btn">
+                    ↗ Accéder
+                </a>
+            </div>
+        </div>
+
+        <!-- Service 2 : MySQL DB -->
+        <div class="service-row">
+            <div class="service-left">
+                <div class="service-icon-wrap">🗄</div>
+                <div>
+                    <div class="service-name">MySQL Database</div>
+                    <div class="service-meta">portfolio_db · user: portfolio_user</div>
+                </div>
+            </div>
+            <div class="service-right">
+                <div class="service-endpoint">
+                    <div class="endpoint-label">Endpoint</div>
+                    <div class="endpoint-value">{{ ansible_host }}:3306</div>
+                </div>
+                <span class="badge" style="padding: 0.5rem 1rem; font-size: 0.75rem;">Internal only</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SYSTEM INFO -->
+    <div class="system-grid">
+        <div class="system-card">
+            <div class="system-card-title">// Informations système</div>
+            <div class="sys-row">
+                <span class="sys-key">Hostname</span>
+                <span class="sys-val">{{ ansible_hostname }}</span>
+            </div>
+            <div class="sys-row">
+                <span class="sys-key">Architecture</span>
+                <span class="sys-val">{{ ansible_architecture }}</span>
+            </div>
+            <div class="sys-row">
+                <span class="sys-key">Kernel</span>
+                <span class="sys-val">{{ ansible_kernel }}</span>
+            </div>
+            <div class="sys-row">
+                <span class="sys-key">Python</span>
+                <span class="sys-val">{{ ansible_python_version }}</span>
+            </div>
+        </div>
+
+        <div class="system-card">
+            <div class="system-card-title">// Services Docker</div>
+            <div class="sys-row">
+                <span class="sys-key">portfolio_web</span>
+                <span class="sys-val green">● Running</span>
+            </div>
+            <div class="sys-row">
+                <span class="sys-key">portfolio_db</span>
+                <span class="sys-val green">● Healthy</span>
+            </div>
+            <div class="sys-row">
+                <span class="sys-key">Port exposé</span>
+                <span class="sys-val">8080 → 80</span>
+            </div>
+            <div class="sys-row">
+                <span class="sys-key">Orchestration</span>
+                <span class="sys-val amber">Docker Compose</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="page-footer">
+        Infrastructure déployée via Ansible Automation Engine · {{ ansible_date_time.date }}
+    </div>
+
+</main>
+
 </body>
 </html>
-
-

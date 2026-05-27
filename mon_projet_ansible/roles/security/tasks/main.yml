@@ -10,14 +10,13 @@
     port: '80'
     proto: tcp
 
-- name: Allow Node App (Port 3000)
+- name: Allow Docker App (Port 8080)
   ufw:
     rule: allow
-    port: '3000'
+    port: '8080'
     proto: tcp
 
 - name: Enable UFW firewall
   ufw:
     state: enabled
     policy: deny
-
